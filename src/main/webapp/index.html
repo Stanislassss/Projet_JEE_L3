@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Application de gestion d'équipe de football">
+    <title>Football Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px;
+            max-width: 600px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+        
+        .status {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+        
+        /* Amélioration des styles pour les boutons principaux */
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .btn-primary {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 40px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-secondary {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.5);
+        }
+        
+        .info-box {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            border-radius: 8px;
+        }
+        
+        .info-box h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .info-box li {
+            color: #4a5568;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .info-box li:last-child {
+            border-bottom: none;
+        }
+        
+        .info-box code {
+            background: #edf2f7;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #667eea;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            color: #a0aec0;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 40px 30px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚽ Football Management</h1>
+        <p class="subtitle">Système de gestion d'équipe de football professionnel</p>
+        
+        <div class="status">
+            ✓ Application déployée avec succès
+        </div>
+        
+        <!-- Ajout du bouton de connexion comme action principale -->
+        <div class="button-group">
+            <a href="login.html" class="btn-primary">
+                🔐 Se connecter au Dashboard
+            </a>
+            <a href="test-api.html" class="btn-secondary">
+                🧪 Tester l'API REST
+            </a>
+        </div>
+        
+        <div class="info-box">
+            <h3>API REST Disponible</h3>
+            <ul>
+                <li><strong>Base URL:</strong> <code>/api</code></li>
+                <li><strong>Documentation:</strong> Swagger UI (à venir)</li>
+                <li><strong>Version:</strong> 1.0.0</li>
+                <li><strong>Technologie:</strong> Jakarta EE 10</li>
+            </ul>
+        </div>
+        
+        <div class="info-box">
+            <h3>Comptes de test disponibles</h3>
+            <ul>
+                <li><strong>Admin:</strong> <code>admin</code> / <code>Password123</code></li>
+                <li><strong>Coach:</strong> <code>coach</code> / <code>Password123</code></li>
+                <li><strong>Joueur:</strong> <code>player</code> / <code>Password123</code></li>
+            </ul>
+        </div>
+        
+        <div class="info-box">
+            <h3>Endpoints principaux</h3>
+            <ul>
+                <li><code>GET /api/auth/test</code> - Test API (accessible directement)</li>
+                <li><code>POST /api/auth/login</code> - Connexion</li>
+                <li><code>GET /api/players</code> - Liste des joueurs</li>
+                <li><code>GET /api/trainings</code> - Entraînements</li>
+                <li><code>GET /api/matches</code> - Matchs</li>
+                <li><code>GET /api/dashboard</code> - Tableau de bord</li>
+            </ul>
+        </div>
+        
+        <div class="footer">
+            <p>Développé avec Jakarta EE 10, Hibernate 6 et SQLite</p>
+            <p>&copy; 2025 Football Management Team</p>
+        </div>
+    </div>
+</body>
+</html>

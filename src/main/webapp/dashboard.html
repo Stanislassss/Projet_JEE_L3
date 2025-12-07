@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Gestion d'Équipe de Football</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .error-message {
+            background: #f44336;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            padding: 40px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2a5298;
+        }
+        
+        .card-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            color: #1e3c72;
+            font-weight: 600;
+        }
+        
+        .card-content {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+            color: #1e3c72;
+            font-size: 1.1rem;
+        }
+        
+        .match-info, .training-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .match-info h3, .training-info h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .info-line {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            color: #555;
+        }
+        
+        .info-line strong {
+            margin-right: 8px;
+            color: #333;
+        }
+        
+        .scorer-list {
+            list-style: none;
+        }
+        
+        .scorer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+        
+        .scorer-item:hover {
+            background: #e9ecef;
+        }
+        
+        .scorer-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .scorer-rank {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2a5298;
+            margin-right: 15px;
+            min-width: 30px;
+        }
+        
+        .scorer-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .scorer-jersey {
+            color: #666;
+            margin-left: 10px;
+        }
+        
+        .scorer-goals {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2a5298;
+        }
+        
+        .no-data {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+        
+        .record-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .record-win {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .record-draw {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .record-loss {
+            background: #f44336;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚽ Tableau de Bord</h1>
+            <p>Gestion d'Équipe de Football</p>
+        </header>
+        
+        <div id="error-message" class="error-message"></div>
+        <div id="loading" class="loading">Chargement des données...</div>
+        
+        <div id="dashboard-content" style="display: none;">
+            <!-- Prochain Match et Entraînement -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🏆</div>
+                        <h2 class="card-title">Prochain Match</h2>
+                    </div>
+                    <div class="card-content" id="next-match-content">
+                        <div class="no-data">Aucun match planifié</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🏃</div>
+                        <h2 class="card-title">Prochain Entraînement</h2>
+                    </div>
+                    <div class="card-content" id="next-training-content">
+                        <div class="no-data">Aucun entraînement planifié</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistiques et Top Buteurs -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">📊</div>
+                        <h2 class="card-title">Statistiques de l'Équipe</h2>
+                    </div>
+                    <div class="card-content" id="team-stats-content">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">⚡</div>
+                        <h2 class="card-title">Top 5 Buteurs</h2>
+                    </div>
+                    <div class="card-content" id="top-scorers-content">
+                        <div class="no-data">Aucun buteur pour le moment</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Configuration de l'API
+        const API_BASE_URL = '/football-management/api';
+        
+        // Fonction pour récupérer le token JWT du localStorage
+        function getAuthToken() {
+            return localStorage.getItem('jwt_token');
+        }
+        
+        // Fonction pour formater les dates
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return date.toLocaleDateString('fr-FR', options);
+        }
+        
+        // Fonction pour afficher une erreur
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            document.getElementById('loading').style.display = 'none';
+        }
+        
+        // Fonction pour charger les données du dashboard
+        async function loadDashboard() {
+            const token = getAuthToken();
+            
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/dashboard`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        localStorage.removeItem('jwt_token');
+                        localStorage.removeItem('username');
+                        localStorage.removeItem('user_role');
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    throw new Error(`Erreur ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                displayDashboard(data);
+                
+            } catch (error) {
+                showError(`Erreur lors du chargement: ${error.message}`);
+                console.error('Erreur:', error);
+            }
+        }
+        
+        // Fonction pour afficher les données du dashboard
+        function displayDashboard(data) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('dashboard-content').style.display = 'block';
+            
+            // Afficher le prochain match
+            displayNextMatch(data.nextMatch);
+            
+            // Afficher le prochain entraînement
+            displayNextTraining(data.nextTraining);
+            
+            // Afficher les statistiques
+            displayTeamStatistics(data.teamStatistics);
+            
+            // Afficher les top buteurs
+            displayTopScorers(data.topScorers);
+        }
+        
+        // Afficher le prochain match
+        function displayNextMatch(match) {
+            const content = document.getElementById('next-match-content');
+            
+            if (!match) {
+                content.innerHTML = '<div class="no-data">Aucun match planifié</div>';
+                return;
+            }
+            
+            content.innerHTML = `
+                <div class="match-info">
+                    <h3>${match.homeTeam} vs ${match.opponent}</h3>
+                    <div class="info-line">
+                        <strong>📅 Date:</strong> ${formatDate(match.matchDate)}
+                    </div>
+                    <div class="info-line">
+                        <strong>📍 Lieu:</strong> ${match.location || 'Non défini'}
+                    </div>
+                    <div class="info-line">
+                        <strong>🏅 Compétition:</strong> ${match.competition || 'Match amical'}
+                    </div>
+                    <div class="info-line">
+                        <strong>⚽ Type:</strong> ${match.matchType || 'Non défini'}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Afficher le prochain entraînement
+        function displayNextTraining(training) {
+            const content = document.getElementById('next-training-content');
+            
+            if (!training) {
+                content.innerHTML = '<div class="no-data">Aucun entraînement planifié</div>';
+                return;
+            }
+            
+            content.innerHTML = `
+                <div class="training-info">
+                    <h3>Entraînement ${training.type}</h3>
+                    <div class="info-line">
+                        <strong>📅 Date:</strong> ${formatDate(training.trainingDate)}
+                    </div>
+                    <div class="info-line">
+                        <strong>📍 Lieu:</strong> ${training.location || 'Non défini'}
+                    </div>
+                    <div class="info-line">
+                        <strong>⏱️ Durée:</strong> ${training.duration || 0} minutes
+                    </div>
+                    ${training.notes ? `
+                    <div class="info-line">
+                        <strong>📝 Notes:</strong> ${training.notes}
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        
+        // Afficher les statistiques de l'équipe
+        function displayTeamStatistics(stats) {
+            const content = document.getElementById('team-stats-content');
+            
+            if (!stats) {
+                content.innerHTML = '<div class="no-data">Statistiques non disponibles</div>';
+                return;
+            }
+            
+            const winRate = stats.totalMatches > 0 ? ((stats.wins * 100) / stats.totalMatches).toFixed(1) : 0;
+            const goalDiff = stats.goalsScored - stats.goalsConceded;
+            const goalDiffText = goalDiff > 0 ? `+${goalDiff}` : goalDiff;
+            
+            content.innerHTML = `
+                <div class="stat-row">
+                    <span class="stat-label">👥 Joueurs</span>
+                    <span class="stat-value">${stats.totalPlayers}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">⚽ Matchs joués</span>
+                    <span class="stat-value">${stats.totalMatches}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">📊 Bilan</span>
+                    <span class="stat-value">
+                        <span class="record-badge record-win">${stats.wins}V</span>
+                        <span class="record-badge record-draw">${stats.draws}N</span>
+                        <span class="record-badge record-loss">${stats.losses}D</span>
+                    </span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">🎯 Buts marqués</span>
+                    <span class="stat-value">${stats.goalsScored}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">🛡️ Buts encaissés</span>
+                    <span class="stat-value">${stats.goalsConceded}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">📈 Différence de buts</span>
+                    <span class="stat-value" style="color: ${goalDiff >= 0 ? '#4caf50' : '#f44336'}">${goalDiffText}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">🏆 Taux de victoire</span>
+                    <span class="stat-value">${winRate}%</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">📊 Présence entraînements</span>
+                    <span class="stat-value">${stats.trainingAttendanceRate.toFixed(1)}%</span>
+                </div>
+            `;
+        }
+        
+        // Afficher les top buteurs
+        function displayTopScorers(topScorers) {
+            const content = document.getElementById('top-scorers-content');
+            
+            if (!topScorers || !topScorers.scorers || topScorers.scorers.length === 0) {
+                content.innerHTML = '<div class="no-data">Aucun buteur pour le moment</div>';
+                return;
+            }
+            
+            const scorersList = topScorers.scorers.map((scorer, index) => `
+                <li class="scorer-item">
+                    <div class="scorer-info">
+                        <span class="scorer-rank">#${index + 1}</span>
+                        <div>
+                            <div class="scorer-name">${scorer.playerName}</div>
+                            <div class="scorer-jersey">N°${scorer.jerseyNumber}</div>
+                        </div>
+                    </div>
+                    <div class="scorer-goals">${scorer.goalsCount} ⚽</div>
+                </li>
+            `).join('');
+            
+            content.innerHTML = `<ul class="scorer-list">${scorersList}</ul>`;
+        }
+        
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('username');
+            localStorage.removeItem('user_role');
+            window.location.href = 'login.html';
+        }
+        
+        // Charger le dashboard au chargement de la page
+        document.addEventListener('DOMContentLoaded', () => {
+            const username = localStorage.getItem('username') || 'Utilisateur';
+            const role = localStorage.getItem('user_role') || '';
+            
+            const header = document.querySelector('header');
+            const userInfo = document.createElement('div');
+            userInfo.style.cssText = 'margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 15px;';
+            userInfo.innerHTML = `
+                <span style="background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 20px;">
+                    👤 ${username} ${role ? `(${role})` : ''}
+                </span>
+                <button onclick="logout()" style="background: rgba(255,255,255,0.2); color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; transition: background 0.2s;">
+                    🚪 Déconnexion
+                </button>
+            `;
+            header.appendChild(userInfo);
+            
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>

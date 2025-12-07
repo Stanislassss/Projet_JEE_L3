@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuration du contexte TomEE pour l'application Football Management
+    Définit la datasource SQLite
+-->
+<Context>
+    <!-- 
+        Configuration de la datasource SQLite
+        Le chemin peut être absolu ou relatif au dossier d'installation de TomEE
+    -->
+    <Resource 
+        name="jdbc/footballDB" 
+        auth="Container"
+        type="javax.sql.DataSource"
+        driverClassName="org.sqlite.JDBC"
+        url="jdbc:sqlite:${catalina.base}/football_management.db"   
+        maxTotal="20"
+        maxIdle="10"
+        maxWaitMillis="10000"
+        removeAbandonedOnBorrow="true"
+        removeAbandonedOnMaintenance="true"
+        removeAbandonedTimeout="60"
+        logAbandoned="true"
+        validationQuery="SELECT 1"
+        testOnBorrow="true"
+    />
+</Context>

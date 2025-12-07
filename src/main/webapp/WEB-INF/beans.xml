@@ -1,0 +1,37 @@
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!--
+        Configuration CDI (Contexts and Dependency Injection) Jakarta EE 10
+        Active l'injection de dépendances pour toute l'application
+    -->
+    <beans xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee 
+        https://jakarta.ee/xml/ns/jakartaee/beans_4_0.xsd"
+        version="4.0"
+        bean-discovery-mode="all">
+        
+        <!--
+            bean-discovery-mode="all" : 
+            - Découverte automatique de tous les beans CDI dans l'application
+            - Permet l'injection avec @Inject sans annotations supplémentaires
+            
+            Autres modes possibles :
+            - "annotated" : Seulement les classes avec annotations CDI (@ApplicationScoped, etc.)
+            - "none" : Désactive CDI
+        -->
+        
+        <!-- Activation de l'intercepteur de transactions pour RESOURCE_LOCAL -->
+        <interceptors>
+            <class>com.football.config.TransactionInterceptor</class>
+        </interceptors>
+        
+        <!-- 
+            Alternatives : Permettent de remplacer une implémentation par une autre
+            Utile pour les tests ou différents environnements
+        -->
+        <!--
+        <alternatives>
+            <class>com.football.service.mock.MockPlayerService</class>
+        </alternatives>
+        -->
+    </beans>

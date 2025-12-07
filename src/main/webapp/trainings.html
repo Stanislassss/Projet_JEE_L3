@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Entraînements - Football Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-dark: #0a0e27;
+            --primary: #1a1f3a;
+            --accent: #4f46e5;
+            --accent-hover: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --card-bg: #1e293b;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: var(--primary);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        
+        .navbar-menu {
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .navbar-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+        
+        .navbar-link:hover, .navbar-link.active {
+            color: var(--accent-hover);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+        
+        .training-card {
+            display: grid;
+            grid-template-columns: 100px 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .training-date {
+            text-align: center;
+            padding: 1rem;
+            background: var(--primary);
+            border-radius: 8px;
+            border: 2px solid var(--accent);
+        }
+        
+        .training-day {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .training-month {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .training-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        
+        .training-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        
+        .training-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid var(--accent);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--primary);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .loading, .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="dashboard.html" class="navbar-brand">⚽ Football Management</a>
+        <div class="navbar-menu">
+            <a href="dashboard.html" class="navbar-link">Dashboard</a>
+            <a href="players.html" class="navbar-link">Joueurs</a>
+            <a href="trainings.html" class="navbar-link active">Entraînements</a>
+            <a href="matches.html" class="navbar-link">Matchs</a>
+            <a href="#" onclick="logout()" class="navbar-link">Déconnexion</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Gestion des Entraînements</h1>
+            <button class="btn btn-primary" onclick="openCreateModal()">
+                + Planifier un entraînement
+            </button>
+        </div>
+        
+        <div id="loading" class="loading">Chargement des entraînements...</div>
+        <div id="trainings-list" style="display: none;"></div>
+        <div id="empty-state" class="empty-state" style="display: none;">
+            Aucun entraînement planifié
+        </div>
+    </div>
+    
+    <!-- Modal Create/Edit -->
+    <div id="trainingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Planifier un entraînement</h2>
+                <button class="btn-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="trainingForm">
+                <input type="hidden" id="trainingId">
+                <div class="form-group">
+                    <label for="trainingDate">Date et heure *</label>
+                    <input type="datetime-local" id="trainingDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="type">Type *</label>
+                    <select id="type" required>
+                        <option value="">Sélectionner...</option>
+                        <option value="TECHNICAL">Technique</option>
+                        <option value="PHYSICAL">Physique</option>
+                        <option value="TACTICAL">Tactique</option>
+                        <option value="RECOVERY">Récupération</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="duration">Durée (minutes)</label>
+                    <input type="number" id="duration" min="30" max="300">
+                </div>
+                <div class="form-group">
+                    <label for="location">Lieu</label>
+                    <input type="text" id="location">
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" rows="4"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-danger" onclick="closeModal()">Annuler</button>
+                    <button type="submit" class="btn btn-success">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE_URL = '/football-management/api';
+        let trainings = [];
+        
+        function getAuthToken() {
+            return localStorage.getItem('jwt_token');
+        }
+        
+        function getAuthHeaders() {
+            return {
+                'Authorization': `Bearer ${getAuthToken()}`,
+                'Content-Type': 'application/json'
+            };
+        }
+        
+        async function loadTrainings() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/trainings`, {
+                    headers: getAuthHeaders()
+                });
+                
+                if (!response.ok) throw new Error('Erreur de chargement');
+                
+                trainings = await response.json();
+                displayTrainings();
+            } catch (error) {
+                console.error(error);
+                alert('Erreur lors du chargement des entraînements');
+            }
+        }
+        
+        function displayTrainings() {
+            document.getElementById('loading').style.display = 'none';
+            
+            if (trainings.length === 0) {
+                document.getElementById('empty-state').style.display = 'block';
+                document.getElementById('trainings-list').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('trainings-list').style.display = 'block';
+            document.getElementById('empty-state').style.display = 'none';
+            
+            const listDiv = document.getElementById('trainings-list');
+            listDiv.innerHTML = trainings.map(training => {
+                const date = new Date(training.trainingDate);
+                const day = date.getDate();
+                const month = date.toLocaleDateString('fr-FR', { month: 'short' });
+                const time = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                
+                return `
+                    <div class="card">
+                        <div class="training-card">
+                            <div class="training-date">
+                                <div class="training-day">${day}</div>
+                                <div class="training-month">${month}</div>
+                            </div>
+                            <div class="training-info">
+                                <h3>Entraînement ${training.type}</h3>
+                                <div class="training-meta">
+                                    <span>🕒 ${time}</span>
+                                    <span>⏱️ ${training.duration || 0} min</span>
+                                    <span>📍 ${training.location || 'Non défini'}</span>
+                                </div>
+                                ${training.notes ? `<p style="margin-top: 0.5rem; color: var(--text-secondary);">${training.notes}</p>` : ''}
+                            </div>
+                            <div class="training-actions">
+                                <button class="btn btn-primary btn-sm" onclick="editTraining(${training.id})">Modifier</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteTraining(${training.id})">Supprimer</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function openCreateModal() {
+            document.getElementById('modalTitle').textContent = 'Planifier un entraînement';
+            document.getElementById('trainingForm').reset();
+            document.getElementById('trainingId').value = '';
+            document.getElementById('trainingModal').classList.add('show');
+        }
+        
+        function editTraining(id) {
+            const training = trainings.find(t => t.id === id);
+            if (!training) return;
+            
+            document.getElementById('modalTitle').textContent = 'Modifier l\'entraînement';
+            document.getElementById('trainingId').value = training.id;
+            document.getElementById('trainingDate').value = training.trainingDate.slice(0, 16);
+            document.getElementById('type').value = training.type;
+            document.getElementById('duration').value = training.duration || '';
+            document.getElementById('location').value = training.location || '';
+            document.getElementById('notes').value = training.notes || '';
+            
+            document.getElementById('trainingModal').classList.add('show');
+        }
+        
+        function closeModal() {
+            document.getElementById('trainingModal').classList.remove('show');
+        }
+        
+        async function deleteTraining(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet entraînement ?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/trainings/${id}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                
+                if (!response.ok) throw new Error('Erreur de suppression');
+                
+                alert('Entraînement supprimé avec succès');
+                await loadTrainings();
+            } catch (error) {
+                console.error(error);
+                alert('Erreur lors de la suppression de l\'entraînement');
+            }
+        }
+        
+        document.getElementById('trainingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const trainingId = document.getElementById('trainingId').value;
+            const trainingData = {
+                trainingDate: document.getElementById('trainingDate').value,
+                type: document.getElementById('type').value,
+                duration: document.getElementById('duration').value ? parseInt(document.getElementById('duration').value) : null,
+                location: document.getElementById('location').value || null,
+                notes: document.getElementById('notes').value || null
+            };
+            
+            try {
+                const url = trainingId ? `${API_BASE_URL}/trainings/${trainingId}` : `${API_BASE_URL}/trainings`;
+                const method = trainingId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(trainingData)
+                });
+                
+                if (!response.ok) throw new Error('Erreur d\'enregistrement');
+                
+                alert(trainingId ? 'Entraînement modifié avec succès' : 'Entraînement créé avec succès');
+                closeModal();
+                await loadTrainings();
+            } catch (error) {
+                console.error(error);
+                alert('Erreur lors de l\'enregistrement de l\'entraînement');
+            }
+        });
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+        
+        if (!getAuthToken()) {
+            window.location.href = 'login.html';
+        } else {
+            loadTrainings();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API - Football Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .test-section {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .test-section h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #4a5568;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .response-box {
+            background: #2d3748;
+            color: #68d391;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .error {
+            color: #fc8181;
+        }
+        
+        .success {
+            color: #68d391;
+        }
+        
+        .info {
+            background: #edf2f7;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .info code {
+            background: #cbd5e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .token-display {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            word-break: break-all;
+        }
+        
+        .token-display strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Retour à l'accueil</a>
+        
+        <h1>🧪 Test de l'API REST</h1>
+        <p style="color: #718096; margin-bottom: 30px;">Testez les endpoints de l'application Football Management</p>
+        
+        <!-- Test de connexion API -->
+        <div class="test-section">
+            <h2>1. Test de connexion API</h2>
+            <p style="color: #718096; margin-bottom: 20px;">Vérifiez que l'API REST fonctionne correctement</p>
+            <button onclick="testApiConnection()">Tester la connexion</button>
+            <div id="apiTestResponse" class="response-box" style="display: none;"></div>
+        </div>
+        
+        <!-- Authentification -->
+        <div class="test-section">
+            <h2>2. Authentification</h2>
+            <div class="info">
+                <strong>Comptes de test disponibles :</strong><br>
+                Admin: <code>admin</code> / <code>Password123</code><br>
+                Coach: <code>coach</code> / <code>Password123</code><br>
+                Joueur: <code>player</code> / <code>Password123</code>
+            </div>
+            
+            <div class="form-group">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" value="admin" placeholder="admin">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" value="Password123" placeholder="Password123">
+            </div>
+            
+            <button onclick="login()">Se connecter</button>
+            
+            <div id="loginResponse" class="response-box" style="display: none;"></div>
+            <div id="tokenDisplay" class="token-display" style="display: none;">
+                <strong>Token JWT sauvegardé :</strong><br>
+                <span id="tokenValue"></span>
+            </div>
+        </div>
+        
+        <!-- Test endpoint protégé -->
+        <div class="test-section">
+            <h2>3. Test endpoint protégé (Liste des joueurs)</h2>
+            <p style="color: #718096; margin-bottom: 20px;">Nécessite d'être authentifié (faites l'étape 2 d'abord)</p>
+            <button onclick="getPlayers()">Récupérer les joueurs</button>
+            <div id="playersResponse" class="response-box" style="display: none;"></div>
+        </div>
+        
+        <!-- Test Dashboard -->
+        <div class="test-section">
+            <h2>4. Test Dashboard</h2>
+            <p style="color: #718096; margin-bottom: 20px;">Récupère les statistiques du tableau de bord</p>
+            <button onclick="getDashboard()">Récupérer le dashboard</button>
+            <div id="dashboardResponse" class="response-box" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script>
+        let authToken = null;
+        
+        // Test de connexion API
+        async function testApiConnection() {
+            const responseDiv = document.getElementById('apiTestResponse');
+            responseDiv.style.display = 'block';
+            responseDiv.innerHTML = 'Connexion à l\'API...';
+            
+            try {
+                const response = await fetch('/football-management/api/auth/test');
+                const data = await response.json();
+                
+                responseDiv.className = 'response-box success';
+                responseDiv.innerHTML = '✓ Succès!\n\n' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                responseDiv.className = 'response-box error';
+                responseDiv.innerHTML = '✗ Erreur:\n\n' + error.message;
+            }
+        }
+        
+        // Connexion
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const responseDiv = document.getElementById('loginResponse');
+            const tokenDiv = document.getElementById('tokenDisplay');
+            
+            responseDiv.style.display = 'block';
+            responseDiv.innerHTML = 'Connexion en cours...';
+            
+            try {
+                const response = await fetch('/football-management/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.token;
+                    responseDiv.className = 'response-box success';
+                    responseDiv.innerHTML = '✓ Connexion réussie!\n\n' + JSON.stringify(data, null, 2);
+                    
+                    tokenDiv.style.display = 'block';
+                    document.getElementById('tokenValue').textContent = authToken;
+                } else {
+                    responseDiv.className = 'response-box error';
+                    responseDiv.innerHTML = '✗ Erreur:\n\n' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                responseDiv.className = 'response-box error';
+                responseDiv.innerHTML = '✗ Erreur:\n\n' + error.message;
+            }
+        }
+        
+        // Récupérer les joueurs
+        async function getPlayers() {
+            const responseDiv = document.getElementById('playersResponse');
+            responseDiv.style.display = 'block';
+            
+            if (!authToken) {
+                responseDiv.className = 'response-box error';
+                responseDiv.innerHTML = '✗ Erreur: Vous devez d\'abord vous connecter (étape 2)';
+                return;
+            }
+            
+            responseDiv.innerHTML = 'Chargement des joueurs...';
+            
+            try {
+                const response = await fetch('/football-management/api/players', {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    responseDiv.className = 'response-box success';
+                    responseDiv.innerHTML = '✓ Succès! ' + data.length + ' joueurs trouvés\n\n' + JSON.stringify(data, null, 2);
+                } else {
+                    responseDiv.className = 'response-box error';
+                    responseDiv.innerHTML = '✗ Erreur:\n\n' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                responseDiv.className = 'response-box error';
+                responseDiv.innerHTML = '✗ Erreur:\n\n' + error.message;
+            }
+        }
+        
+        // Récupérer le dashboard
+        async function getDashboard() {
+            const responseDiv = document.getElementById('dashboardResponse');
+            responseDiv.style.display = 'block';
+            
+            if (!authToken) {
+                responseDiv.className = 'response-box error';
+                responseDiv.innerHTML = '✗ Erreur: Vous devez d\'abord vous connecter (étape 2)';
+                return;
+            }
+            
+            responseDiv.innerHTML = 'Chargement du dashboard...';
+            
+            try {
+                const response = await fetch('/football-management/api/dashboard', {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    responseDiv.className = 'response-box success';
+                    responseDiv.innerHTML = '✓ Succès!\n\n' + JSON.stringify(data, null, 2);
+                } else {
+                    responseDiv.className = 'response-box error';
+                    responseDiv.innerHTML = '✗ Erreur:\n\n' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                responseDiv.className = 'response-box error';
+                responseDiv.innerHTML = '✗ Erreur:\n\n' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

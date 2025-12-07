@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Joueurs - Football Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-dark: #0a0e27;
+            --primary: #1a1f3a;
+            --accent: #4f46e5;
+            --accent-hover: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --card-bg: #1e293b;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: var(--primary);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        
+        .navbar-menu {
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .navbar-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+        
+        .navbar-link:hover, .navbar-link.active {
+            color: var(--accent-hover);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: var(--primary);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        tr:hover {
+            background: rgba(79, 70, 229, 0.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid var(--accent);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--primary);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .badge-goalkeeper {
+            background: #fbbf24;
+            color: #1f2937;
+        }
+        
+        .badge-defender {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .badge-midfielder {
+            background: #10b981;
+            color: white;
+        }
+        
+        .badge-forward {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="dashboard.html" class="navbar-brand">⚽ Football Management</a>
+        <div class="navbar-menu">
+            <a href="dashboard.html" class="navbar-link">Dashboard</a>
+            <a href="players.html" class="navbar-link active">Joueurs</a>
+            <a href="trainings.html" class="navbar-link">Entraînements</a>
+            <a href="matches.html" class="navbar-link">Matchs</a>
+            <a href="#" onclick="logout()" class="navbar-link">Déconnexion</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Gestion des Joueurs</h1>
+            <button class="btn btn-primary" onclick="openCreateModal()">
+                + Ajouter un joueur
+            </button>
+        </div>
+        
+        <div class="card">
+            <div id="loading" class="loading">Chargement des joueurs...</div>
+            <div id="players-table" style="display: none;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Maillot</th>
+                                <th>Nom</th>
+                                <th>Position</th>
+                                <th>Âge</th>
+                                <th>Nationalité</th>
+                                <th>Poids/Taille</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="players-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="empty-state" class="empty-state" style="display: none;">
+                Aucun joueur dans l'équipe
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Create/Edit -->
+    <div id="playerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Ajouter un joueur</h2>
+                <button class="btn-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="playerForm">
+                <input type="hidden" id="playerId">
+                <div class="form-group">
+                    <label for="firstName">Prénom *</label>
+                    <input type="text" id="firstName" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Nom *</label>
+                    <input type="text" id="lastName" required>
+                </div>
+                <div class="form-group">
+                    <label for="jerseyNumber">Numéro de maillot *</label>
+                    <input type="number" id="jerseyNumber" min="1" max="99" required>
+                </div>
+                <div class="form-group">
+                    <label for="position">Position *</label>
+                    <select id="position" required>
+                        <option value="">Sélectionner...</option>
+                        <option value="GOALKEEPER">Gardien</option>
+                        <option value="DEFENDER">Défenseur</option>
+                        <option value="MIDFIELDER">Milieu</option>
+                        <option value="FORWARD">Attaquant</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dateOfBirth">Date de naissance *</label>
+                    <input type="date" id="dateOfBirth" required>
+                </div>
+                <div class="form-group">
+                    <label for="nationality">Nationalité *</label>
+                    <input type="text" id="nationality" required>
+                </div>
+                <div class="form-group">
+                    <label for="height">Taille (cm)</label>
+                    <input type="number" id="height" min="100" max="250">
+                </div>
+                <div class="form-group">
+                    <label for="weight">Poids (kg)</label>
+                    <input type="number" id="weight" min="40" max="150">
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-danger" onclick="closeModal()">Annuler</button>
+                    <button type="submit" class="btn btn-success">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE_URL = '/football-management/api';
+        let players = [];
+        
+        function getAuthToken() {
+            return localStorage.getItem('jwt_token');
+        }
+        
+        function getAuthHeaders() {
+            return {
+                'Authorization': `Bearer ${getAuthToken()}`,
+                'Content-Type': 'application/json'
+            };
+        }
+        
+        async function loadPlayers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/players`, {
+                    headers: getAuthHeaders()
+                });
+                
+                if (!response.ok) throw new Error('Erreur de chargement');
+                
+                players = await response.json();
+                displayPlayers();
+            } catch (error) {
+                console.error(error);
+                alert('Erreur lors du chargement des joueurs');
+            }
+        }
+        
+        function displayPlayers() {
+            document.getElementById('loading').style.display = 'none';
+            
+            if (players.length === 0) {
+                document.getElementById('empty-state').style.display = 'block';
+                document.getElementById('players-table').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('players-table').style.display = 'block';
+            document.getElementById('empty-state').style.display = 'none';
+            
+            const tbody = document.getElementById('players-tbody');
+            tbody.innerHTML = players.map(player => {
+                const age = calculateAge(player.dateOfBirth);
+                const positionBadge = getPositionBadge(player.position);
+                
+                return `
+                    <tr>
+                        <td><strong>#${player.jerseyNumber}</strong></td>
+                        <td>${player.firstName} ${player.lastName}</td>
+                        <td>${positionBadge}</td>
+                        <td>${age} ans</td>
+                        <td>${player.nationality}</td>
+                        <td>${player.weight || '-'} kg / ${player.height || '-'} cm</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-sm" onclick="editPlayer(${player.id})">Modifier</button>
+                                <button class="btn btn-danger btn-sm" onclick="deletePlayer(${player.id})">Supprimer</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function calculateAge(dateOfBirth) {
+            const today = new Date();
+            const birthDate = new Date(dateOfBirth);
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            return age;
+        }
+        
+        function getPositionBadge(position) {
+            const badges = {
+                'GOALKEEPER': '<span class="badge badge-goalkeeper">Gardien</span>',
+                'DEFENDER': '<span class="badge badge-defender">Défenseur</span>',
+                'MIDFIELDER': '<span class="badge badge-midfielder">Milieu</span>',
+                'FORWARD': '<span class="badge badge-forward">Attaquant</span>'
+            };
+            return badges[position] || position;
+        }
+        
+        function openCreateModal() {
+            document.getElementById('modalTitle').textContent = 'Ajouter un joueur';
+            document.getElementById('playerForm').reset();
+            document.getElementById('playerId').value = '';
+            document.getElementById('playerModal').classList.add('show');
+        }
+        
+        function editPlayer(id) {
+            const player = players.find(p => p.id === id);
+            if (!player) return;
+            
+            document.getElementById('modalTitle').textContent = 'Modifier le joueur';
+            document.getElementById('playerId').value = player.id;
+            document.getElementById('firstName').value = player.firstName;
+            document.getElementById('lastName').value = player.lastName;
+            document.getElementById('jerseyNumber').value = player.jerseyNumber;
+            document.getElementById('position').value = player.position;
+            document.getElementById('dateOfBirth').value = player.dateOfBirth;
+            document.getElementById('nationality').value = player.nationality;
+            document.getElementById('height').value = player.height || '';
+            document.getElementById('weight').value = player.weight || '';
+            
+            document.getElementById('playerModal').classList.add('show');
+        }
+        
+        function closeModal() {
+            document.getElementById('playerModal').classList.remove('show');
+        }
+        
+        async function deletePlayer(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce joueur ?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/players/${id}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                
+                if (!response.ok) throw new Error('Erreur de suppression');
+                
+                alert('Joueur supprimé avec succès');
+                await loadPlayers();
+            } catch (error) {
+                console.error(error);
+                alert('Erreur lors de la suppression du joueur');
+            }
+        }
+        
+        document.getElementById('playerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const playerId = document.getElementById('playerId').value;
+            const playerData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                jerseyNumber: parseInt(document.getElementById('jerseyNumber').value),
+                position: document.getElementById('position').value,
+                dateOfBirth: document.getElementById('dateOfBirth').value,
+                nationality: document.getElementById('nationality').value,
+                height: document.getElementById('height').value ? parseFloat(document.getElementById('height').value) : null,
+                weight: document.getElementById('weight').value ? parseFloat(document.getElementById('weight').value) : null
+            };
+            
+            try {
+                const url = playerId ? `${API_BASE_URL}/players/${playerId}` : `${API_BASE_URL}/players`;
+                const method = playerId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(playerData)
+                });
+                
+                if (!response.ok) throw new Error('Erreur d\'enregistrement');
+                
+                alert(playerId ? 'Joueur modifié avec succès' : 'Joueur créé avec succès');
+                closeModal();
+                await loadPlayers();
+            } catch (error) {
+                console.error(error);
+                alert('Erreur lors de l\'enregistrement du joueur');
+            }
+        });
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+        
+        if (!getAuthToken()) {
+            window.location.href = 'login.html';
+        } else {
+            loadPlayers();
+        }
+    </script>
+</body>
+</html>

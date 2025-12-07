@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Gestion d'Équipe de Football</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 450px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .login-header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .login-header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        .login-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .login-body {
+            padding: 40px 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+        
+        .form-group input::placeholder {
+            color: #999;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(42, 82, 152, 0.4);
+        }
+        
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        
+        .btn-login:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+            display: none;
+            font-size: 0.9rem;
+        }
+        
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3c3;
+            display: none;
+            font-size: 0.9rem;
+        }
+        
+        .test-accounts {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .test-accounts h3 {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .test-account {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .test-account:hover {
+            background: #e9ecef;
+            border-color: #2a5298;
+        }
+        
+        .test-account-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .test-account-role {
+            font-weight: 600;
+            color: #2a5298;
+        }
+        
+        .test-account-badge {
+            background: #2a5298;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+        
+        .test-account-credentials {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 500px) {
+            .login-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .login-body {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-icon">⚽</div>
+            <h1>Connexion</h1>
+            <p>Gestion d'Équipe de Football</p>
+        </div>
+        
+        <div class="login-body">
+            <div id="error-message" class="error-message"></div>
+            <div id="success-message" class="success-message"></div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Nom d'utilisateur</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        placeholder="Entrez votre nom d'utilisateur"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        placeholder="Entrez votre mot de passe"
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+                
+                <button type="submit" class="btn-login" id="login-btn">
+                    Se connecter
+                </button>
+            </form>
+            
+            <div class="test-accounts">
+                <h3>✅ Comptes de test disponibles (sans base de données)</h3>
+                
+                <div class="test-account" data-username="admin" data-password="admin123">
+                    <div class="test-account-header">
+                        <span class="test-account-role">👑 Administrateur</span>
+                        <span class="test-account-badge">ADMIN</span>
+                    </div>
+                    <div class="test-account-credentials">
+                        Username: admin | Password: admin123
+                    </div>
+                </div>
+                
+                <div class="test-account" data-username="coach" data-password="coach123">
+                    <div class="test-account-header">
+                        <span class="test-account-role">🎯 Entraîneur</span>
+                        <span class="test-account-badge">COACH</span>
+                    </div>
+                    <div class="test-account-credentials">
+                        Username: coach | Password: coach123
+                    </div>
+                </div>
+                
+                <div class="test-account" data-username="player" data-password="player123">
+                    <div class="test-account-header">
+                        <span class="test-account-role">⚽ Joueur</span>
+                        <span class="test-account-badge">PLAYER</span>
+                    </div>
+                    <div class="test-account-credentials">
+                        Username: player | Password: player123
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE_URL = '/football-management/api';
+        
+        // Éléments du DOM
+        const loginForm = document.getElementById('login-form');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const errorMessage = document.getElementById('error-message');
+        const successMessage = document.getElementById('success-message');
+        const testAccounts = document.querySelectorAll('.test-account');
+        
+        // Vérifier si déjà connecté
+        if (localStorage.getItem('jwt_token')) {
+            window.location.href = 'dashboard.html';
+        }
+        
+        // Fonction pour afficher une erreur
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+        }
+        
+        // Fonction pour afficher un succès
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+        }
+        
+        // Fonction pour masquer les messages
+        function hideMessages() {
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+        }
+        
+        // Fonction de connexion
+        async function login(username, password) {
+            hideMessages();
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = 'Connexion en cours... <span class="spinner"></span>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => null);
+                    throw new Error(errorData?.message || 'Identifiants incorrects');
+                }
+                
+                const data = await response.json();
+                
+                // Stocker le token et les informations utilisateur
+                localStorage.setItem('jwt_token', data.token);
+                localStorage.setItem('username', data.username);
+                localStorage.setItem('user_role', data.role);
+                
+                showSuccess('Connexion réussie ! Redirection...');
+                
+                // Rediriger vers le dashboard après 1 seconde
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+                
+            } catch (error) {
+                showError(error.message);
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Se connecter';
+            }
+        }
+        
+        // Gestionnaire de soumission du formulaire
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            
+            if (!username || !password) {
+                showError('Veuillez remplir tous les champs');
+                return;
+            }
+            
+            await login(username, password);
+        });
+        
+        // Gestionnaires pour les comptes de test
+        testAccounts.forEach(account => {
+            account.addEventListener('click', () => {
+                const username = account.dataset.username;
+                const password = account.dataset.password;
+                
+                usernameInput.value = username;
+                passwordInput.value = password;
+                
+                // Auto-connexion après un court délai
+                setTimeout(() => {
+                    loginForm.dispatchEvent(new Event('submit'));
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>

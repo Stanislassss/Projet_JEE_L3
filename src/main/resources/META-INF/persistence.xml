@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuration JPA (Jakarta Persistence API) pour l'application
+    Utilise Hibernate 6 comme provider JPA avec SQLite comme base de données
+-->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence 
+             https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <!-- Unité de persistance principale -->
+    <persistence-unit name="FootballPU" transaction-type="RESOURCE_LOCAL">
+        <!-- Provider JPA : Hibernate -->
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        
+        <!-- Référence directe à la datasource définie dans resources.xml -->
+        <!-- Exclusion des classes non mappées pour scan automatique -->
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+        
+        <properties>
+            <!-- ================================ -->
+            <!-- Connexion JDBC DIRECTE à SQLite  -->
+            <!-- ================================ -->
+            
+            <!-- Driver JDBC SQLite -->
+            <property name="jakarta.persistence.jdbc.driver" 
+                      value="org.sqlite.JDBC"/>
+            
+            <!-- URL de connexion DIRECTE au fichier SQLite existant -->
+            <property name="jakarta.persistence.jdbc.url" 
+                      value="jdbc:sqlite:C:/Users/user/Desktop/L3/Projet JEE/apache-tomee-plus-10.1.2/football_management.db"/>
+            
+            <!-- Pas d'authentification pour SQLite -->
+            <property name="jakarta.persistence.jdbc.user" value=""/>
+            <property name="jakarta.persistence.jdbc.password" value=""/>
+            
+            <!-- Dialecte Hibernate pour SQLite -->
+            <property name="hibernate.dialect" 
+                      value="org.hibernate.community.dialect.SQLiteDialect"/>
+            
+            <!-- ================================ -->
+            <!-- Configuration Hibernate          -->
+            <!-- ================================ -->
+            
+            <!-- Afficher les requêtes SQL dans les logs -->
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.use_sql_comments" value="true"/>
+            
+            <!-- NE PAS modifier le schéma existant, juste l'utiliser -->
+            <property name="hibernate.hbm2ddl.auto" value="none"/>
+            
+            <!-- Optimisations -->
+            <property name="hibernate.jdbc.batch_size" value="10"/>
+            <property name="hibernate.cache.use_second_level_cache" value="false"/>
+            <property name="hibernate.connection.autocommit" value="false"/>
+            
+            <!-- Logging détaillé pour debug -->
+            <property name="hibernate.generate_statistics" value="true"/>
+        </properties>
+    </persistence-unit>
+    
+    <!-- Unité de persistance pour les tests (RESOURCE_LOCAL au lieu de JTA) -->
+    <!-- Permet d'exécuter les tests sans serveur d'application -->
+    <persistence-unit name="FootballPU-Test" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+        
+        <properties>
+            <!-- Connexion JDBC directe pour les tests -->
+            <property name="jakarta.persistence.jdbc.driver" value="org.sqlite.JDBC"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:sqlite:test_football.db"/>
+            
+            <!-- Dialecte SQLite -->
+            <property name="hibernate.dialect" 
+                      value="org.hibernate.community.dialect.SQLiteDialect"/>
+            
+            <!-- Recréer la base à chaque test -->
+            <property name="hibernate.hbm2ddl.auto" value="create-drop"/>
+            
+            <!-- Logs de test -->
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.format_sql" value="false"/>
+        </properties>
+    </persistence-unit>
+</persistence>

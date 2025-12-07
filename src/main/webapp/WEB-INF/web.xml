@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Descripteur de déploiement Jakarta EE 10 pour l'application Football Management
+    Configure les servlets, filtres, et ressources de l'application web
+-->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee 
+         https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <!-- Nom de l'application -->
+    <display-name>Football Team Management System</display-name>
+    <description>
+        Application complète de gestion d'équipe de football professionnelle
+        avec suivi des joueurs, matchs, entraînements et matériel
+    </description>
+
+    <!-- Suppression de la resource-ref jdbc/footballDB qui force TomEE à créer une datasource HSQLDB -->
+    <!-- La connexion est maintenant gérée directement par Hibernate via RESOURCE_LOCAL -->
+
+    <!-- ======================================== -->
+    <!-- Configuration des servlets               -->
+    <!-- ======================================== -->
+    
+    <!-- 
+        Servlet JAX-RS : Gère toutes les requêtes API REST
+        Mappé sur /api/* via @ApplicationPath dans JaxRsApplication
+    -->
+    <servlet>
+        <servlet-name>jakarta.ws.rs.core.Application</servlet-name>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+
+    <!-- ======================================== -->
+    <!-- Configuration CORS pour API REST         -->
+    <!-- ======================================== -->
+    
+    <!-- 
+        Filtre CORS pour permettre les requêtes cross-origin
+        Nécessaire si le frontend est hébergé sur un domaine différent
+    -->
+    <filter>
+        <filter-name>CorsFilter</filter-name>
+        <filter-class>com.football.config.CorsFilter</filter-class>
+    </filter>
+    
+    <filter-mapping>
+        <filter-name>CorsFilter</filter-name>
+        <url-pattern>/api/*</url-pattern>
+    </filter-mapping>
+
+    <!-- ======================================== -->
+    <!-- Pages d'accueil par défaut               -->
+    <!-- ======================================== -->
+    
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <!-- ======================================== -->
+    <!-- Pages d'erreur personnalisées            -->
+    <!-- ======================================== -->
+    
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error/404.html</location>
+    </error-page>
+    
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error/500.html</location>
+    </error-page>
+    
+    <error-page>
+        <exception-type>java.lang.Exception</exception-type>
+        <location>/error/error.html</location>
+    </error-page>
+
+    <!-- ======================================== -->
+    <!-- Configuration de la session              -->
+    <!-- ======================================== -->
+    
+    <session-config>
+        <!-- Timeout de session : 30 minutes -->
+        <session-timeout>30</session-timeout>
+        
+        <!-- Configuration des cookies de session -->
+        <cookie-config>
+            <http-only>true</http-only>
+            <secure>false</secure> <!-- Mettre à true en production avec HTTPS -->
+        </cookie-config>
+        
+        <!-- Mode de suivi de session -->
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <!-- ======================================== -->
+    <!-- Contraintes de sécurité (optionnel)      -->
+    <!-- ======================================== -->
+    
+    <!-- 
+        La sécurité est principalement gérée via JWT dans l'application
+        Ces contraintes sont optionnelles et peuvent être activées si nécessaire
+    -->
+    <!--
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Protected API</web-resource-name>
+            <url-pattern>/api/admin/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>ADMIN</role-name>
+        </auth-constraint>
+    </security-constraint>
+    -->
+
+    <!-- ======================================== -->
+    <!-- Paramètres de contexte                   -->
+    <!-- ======================================== -->
+    
+    <!-- Clé secrète JWT (À CHANGER EN PRODUCTION) -->
+    <context-param>
+        <param-name>jwt.secret</param-name>
+        <param-value>Football_Management_Secret_Key_2024_Change_Me_In_Production</param-value>
+    </context-param>
+    
+    <!-- Durée de validité du token JWT (en millisecondes : 24 heures) -->
+    <context-param>
+        <param-name>jwt.expiration</param-name>
+        <param-value>86400000</param-value>
+    </context-param>
+    
+    <!-- Mode de développement (true/false) -->
+    <context-param>
+        <param-name>app.dev.mode</param-name>
+        <param-value>true</param-value>
+    </context-param>
+</web-app>
